@@ -9,6 +9,7 @@ Lizenz-Management und Workspace-Export über die Kommandozeile.
 from __future__ import annotations
 
 import argparse
+import contextlib
 import json
 import sqlite3
 import sys
@@ -218,10 +219,15 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Ohne grafische Oberfläche (GUI) ausführen",
     )
+    parser.add_argument(
+        "--json",
+        action="store_true",
+        help="JSON-Ausgabe auf stdout (nur für --check und --analyze)",
+    )
     return parser
 
 
-def run_health_check() -> int:
+def run_health_check(as_json: bool = False) -> int:
     """
     Führt eine strukturierte Systemdiagnose und Integritätsprüfung durch.
     Prüft Python-Version, PySide6, AST Analyzer, SQLite FTS5 und Pfade.
@@ -229,9 +235,10 @@ def run_health_check() -> int:
     Returns:
         int: 0 wenn alle Prüfungen bestanden wurden, sonst 1.
     """
-    print("========================================")
-    print("       DevCenter Systemdiagnose")
-    print("========================================")
+    if not as_json:
+        print("========================================")
+        print("       DevCenter Systemdiagnose")
+        print("========================================")
     all_passed = True
     results = []
 
@@ -296,6 +303,19 @@ def run_health_check() -> int:
     results.append(("App-Konfigurationspfad", str(app_data), paths_ok))
     results.append(("App-Log-Verzeichnis", str(logs_dir), paths_ok))
     results.append(("Einstellungsdatei", str(settings_file), settings_file.exists()))
+
+    if as_json:
+        payload = {
+            "status": "ok" if all_passed else "error",
+            "version": APP_VERSION,
+            "all_passed": all_passed,
+            "checks": [
+                {"component": label, "status": "OK" if ok else "WARN", "detail": val}
+                for label, val, ok in results
+            ],
+        }
+        print(json.dumps(payload, indent=2, ensure_ascii=False))
+        return 0 if all_passed else 1
 
     # Ausgabe
     for label, val, ok in results:
@@ -564,7 +584,11 @@ def run_backup(project_path_str: str, backup_base_dir: Optional[str] = None) -> 
         return 1
 
 
-def run_ast_analysis(target_path_str: str, output_file: Optional[str] = None) -> int:
+def run_ast_analysis(
+    target_path_str: str,
+    output_file: Optional[str] = None,
+    as_json: bool = False,
+) -> int:
     """
     Führt eine statische AST-Code-Analyse für eine Datei oder einen Ordner durch.
     Kann als formatierte Konsolenausgabe oder JSON-Datei exportiert werden.
@@ -579,7 +603,7 @@ def run_ast_analysis(target_path_str: str, output_file: Optional[str] = None) ->
     analyzer = MethodAnalyzer()
     py_files = [target] if target.is_file() else list(target.rglob("*.py"))
 
-    if not py_files:
+    if not py_files and not as_json:
         print(f"[Info] Keine Python-Dateien (.py) gefunden unter: {target}")
         return 0
 
@@ -605,6 +629,8 @@ def run_ast_analysis(target_path_str: str, output_file: Optional[str] = None) ->
                 "methods": func_count,
                 "lines": res.total_lines,
                 "issues": issues_count,
+                "errors": res.errors,
+                "warnings": res.warnings,
             })
         except Exception as exc:
             logger.warning("Fehler bei Analyse von %s: %s", fpath, exc)
@@ -624,7 +650,9 @@ def run_ast_analysis(target_path_str: str, output_file: Optional[str] = None) ->
         out_p.parent.mkdir(parents=True, exist_ok=True)
         with open(out_p, "w", encoding="utf-8") as f:
             json.dump(summary, f, indent=2, ensure_ascii=False)
-        print(f"[Erfolg] Analyse-Bericht gespeichert unter: {out_p}")
+        print(f"[Erfolg] Analyse-Bericht gespeichert unter: {out_p}", file=sys.stderr if as_json else sys.stdout)
+    elif as_json:
+        print(json.dumps(summary, indent=2, ensure_ascii=False))
     else:
         print("\n--- Analyse-Zusammenfassung ---")
         print(f"Dateien analysiert:    {len(py_files)}")
@@ -632,6 +660,10 @@ def run_ast_analysis(target_path_str: str, output_file: Optional[str] = None) ->
         print(f"Methoden gefunden:     {total_methods}")
         print(f"Codezeilen (gesamt):   {total_lines}")
         print(f"Gefundene Probleme:    {total_issues}")
+        for item in details:
+            for label, entries in (("FEHLER", item["errors"]), ("WARNUNG", item["warnings"])):
+                for entry in entries:
+                    print(f"  {label} {item['file']}:{entry.get('line', 0)} {entry.get('type')}: {entry.get('message')}")
 
     return 0
 
@@ -863,7 +895,9 @@ def run_cli(argv: Optional[list[str]] = None) -> int | argparse.Namespace:
 
     # Logging konfigurieren
     log_level = "DEBUG" if args.debug else (args.log_level or "INFO")
-    setup_logging(level=log_level)
+    # Im JSON-Modus gehört stdout allein dem JSON; der Konsolen-Log geht nach stderr
+    with contextlib.redirect_stdout(sys.stderr if args.json else sys.stdout):
+        setup_logging(level=log_level)
 
     logger.debug("DevCenter gestartet mit Argumenten: %s", args)
 
@@ -874,7 +908,7 @@ def run_cli(argv: Optional[list[str]] = None) -> int | argparse.Namespace:
 
     # 2. Health-Check
     if args.check:
-        return run_health_check()
+        return run_health_check(as_json=args.json)
 
     # 3. Status
     if args.status:
@@ -886,7 +920,7 @@ def run_cli(argv: Optional[list[str]] = None) -> int | argparse.Namespace:
 
     # 5. AST-Analyse
     if args.analyze:
-        return run_ast_analysis(args.analyze, output_file=args.output)
+        return run_ast_analysis(args.analyze, output_file=args.output, as_json=args.json)
 
     # 6. Workspace-Export
     if args.export_workspace:

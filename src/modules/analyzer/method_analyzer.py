@@ -454,13 +454,26 @@ class MethodAnalyzer:
             if name not in all_defined:
                 result.undefined_names.add(name)
 
+    @staticmethod
+    def _redefines_on_purpose(node) -> bool:
+        """Gleichnamige Definition ist Absicht: overload, property setter/deleter, register, '_'."""
+        if node.name == '_':
+            return True
+        for dec in node.decorator_list:
+            dec = dec.func if isinstance(dec, ast.Call) else dec
+            if isinstance(dec, ast.Name) and dec.id == 'overload':
+                return True
+            if isinstance(dec, ast.Attribute) and dec.attr in ('overload', 'getter', 'setter', 'deleter', 'register'):
+                return True
+        return False
+
     def _check_common_issues(self, tree: ast.AST, result: AnalysisResult, source: str):
         """Prüft auf häufige Code-Probleme"""
 
         # 1. Doppelte Funktionsdefinitionen auf Modul-Ebene
         seen_top_functions: Dict[str, int] = {}
         for item in getattr(tree, 'body', []):
-            if isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            if isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef)) and not self._redefines_on_purpose(item):
                 if item.name in seen_top_functions:
                     first_line = seen_top_functions[item.name]
                     result.warnings.append({
@@ -506,7 +519,7 @@ class MethodAnalyzer:
             if isinstance(node, ast.ClassDef):
                 seen_methods: Dict[str, int] = {}
                 for item in node.body:
-                    if isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                    if isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef)) and not self._redefines_on_purpose(item):
                         if item.name in seen_methods:
                             first_line = seen_methods[item.name]
                             result.warnings.append({
@@ -528,9 +541,11 @@ class MethodAnalyzer:
 
             # Vergleiche: None, boolesche Literale und Identitätsvergleiche
             if isinstance(node, ast.Compare):
-                for op, comparator in zip(node.ops, node.comparators):
+                # Bei Vergleichsketten ist der linke Operand der jeweils vorige Vergleichswert
+                operands = [node.left, *node.comparators]
+                for op, left, comparator in zip(node.ops, operands, operands[1:]):
                     if isinstance(op, (ast.Eq, ast.NotEq)):
-                        left_none = isinstance(node.left, ast.Constant) and node.left.value is None
+                        left_none = isinstance(left, ast.Constant) and left.value is None
                         right_none = isinstance(comparator, ast.Constant) and comparator.value is None
                         if left_none or right_none:
                             result.warnings.append({
@@ -538,7 +553,7 @@ class MethodAnalyzer:
                                 'message': "Vergleich mit None sollte 'is None' bzw. 'is not None' verwenden (PEP 8)",
                                 'line': node.lineno
                             })
-                        left_bool = isinstance(node.left, ast.Constant) and isinstance(node.left.value, bool)
+                        left_bool = isinstance(left, ast.Constant) and isinstance(left.value, bool)
                         right_bool = isinstance(comparator, ast.Constant) and isinstance(comparator.value, bool)
                         if left_bool or right_bool:
                             result.warnings.append({
@@ -547,7 +562,7 @@ class MethodAnalyzer:
                                 'line': node.lineno
                             })
                     elif isinstance(op, (ast.Is, ast.IsNot)):
-                        left_lit = isinstance(node.left, ast.Constant) and isinstance(node.left.value, (int, float, str, bytes)) and not isinstance(node.left.value, bool)
+                        left_lit = isinstance(left, ast.Constant) and isinstance(left.value, (int, float, str, bytes)) and not isinstance(left.value, bool)
                         right_lit = isinstance(comparator, ast.Constant) and isinstance(comparator.value, (int, float, str, bytes)) and not isinstance(comparator.value, bool)
                         if left_lit or right_lit:
                             result.warnings.append({
@@ -574,6 +589,9 @@ class MethodAnalyzer:
                     terminal_line = 0
                     for s in stmts:
                         if terminal_found:
+                            # 'return; yield' am Blockende macht eine leere Generator-Funktion
+                            if s is stmts[-1] and isinstance(s, ast.Expr) and isinstance(s.value, ast.Yield):
+                                break
                             result.warnings.append({
                                 'type': 'UnreachableCode',
                                 'message': f"Nicht erreichbarer Code nach '{terminal_name}' (Zeile {terminal_line})",

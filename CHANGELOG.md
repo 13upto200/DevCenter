@@ -5,6 +5,11 @@ Format basiert auf [Keep a Changelog](https://keepachangelog.com/de/1.1.0/).
 
 ## [Unreleased]
 
+### CLI: JSON-Ausgabe für --check und --analyze, weniger Fehlalarme im Analyzer
+- Neues Flag `--json` für `--check` und `--analyze`; der Konsolen-Log geht dabei nach stderr.
+- `--analyze` listet die gefundenen Probleme einzeln auf; der JSON-Bericht enthält `errors` und `warnings` je Datei.
+- Keine Fehlalarme mehr bei `@overload`, Property-Settern, `register`/`_`, `return; yield` und Vergleichsketten.
+
 ### KI-Modellkennungen / AI model IDs (2026-10-15, integriert 2026-11-11)
 - Die Claude-4.6-Modellkennungen für Sonnet und Opus verwenden das dokumentierte Format ohne Datumsanhang. Die Haiku-4.5-Kennung bleibt unverändert.
 - Regressionstests prüfen die an das SDK übergebenen Modellkennungen für Standardauswahl, Opus und Haiku mit einem Testdouble, ohne echte API-Anfragen.
