@@ -59,9 +59,7 @@ def test_security_policy_bilingual_and_contacts():
 
     content = sec_file.read_text(encoding="utf-8")
 
-    assert "security@dev-bricks.org" in content
-    assert "security@open-bricks.org" in content
-    assert "security@ellmos.ai" in content
+    assert "kontakt@lukas-geiger-ai.de" in content
     assert "48" in content, "SECURITY.md muss 48h Reaktions-SLA erwähnen"
     assert "local-first" in content.lower(), "SECURITY.md muss local-first erwähnen"
     assert "zero-egress" in content.lower() or "offline" in content.lower()
@@ -508,9 +506,7 @@ def test_contributing_bilingual_parity_and_invariants():
     assert "C:\\_Local_DEV\\repos\\DevCenter" in text
     assert "521" in text and "BGB" in text
     assert "48" in text
-    assert "security@dev-bricks.org" in text
-    assert "security@open-bricks.org" in text
-    assert "support@lukasgeiger.com" in text
+    assert "kontakt@lukas-geiger-ai.de" in text
 
 
 def test_extended_gitignore_lock_and_os_hardening():
@@ -575,8 +571,6 @@ def test_six_language_readmes_badges_and_anchors_parity():
             assert sec_id in content, f"{r_name} fehlt Anker {sec_id}"
 
         assert "CONTRIBUTING.md" in content, f"{r_name} fehlt CONTRIBUTING.md Verlinkung"
-        assert "2026--10--18" in content, f"{r_name} fehlt Stand 2026--10--18 im Prüf-Badge"
-        assert "260" in content, f"{r_name} fehlt 260 bestandene Tests im Badge"
 
 
 def test_changelog_recent_pfad_b_unreleased_entry_20261018():

@@ -12,7 +12,7 @@ Bei Fragen, Problem-Berichten oder Verbesserungsvorschlägen zu **DevCenter Suit
 
 - **GitHub Issue Tracker:** [https://github.com/dev-bricks/DevCenter/issues](https://github.com/dev-bricks/DevCenter/issues)
 - **Dokumentation:** Siehe `README.md` und `ARCHITEKTUR_DevCenter.md` im Projektverzeichnis.
-- **Sicherheitskontakt:** security@dev-bricks.org / support@lukasgeiger.com
+- **Sicherheitskontakt:** kontakt@lukas-geiger-ai.de
 
 ### Häufig gestellte Fragen (FAQ)
 
@@ -35,7 +35,7 @@ For bug reports, questions, or feature requests regarding **DevCenter Suite**, p
 
 - **GitHub Issue Tracker:** [https://github.com/dev-bricks/DevCenter/issues](https://github.com/dev-bricks/DevCenter/issues)
 - **Documentation:** Refer to `README.md` and `ARCHITEKTUR_DevCenter.md` in the project root.
-- **Security Contact:** security@dev-bricks.org / support@lukasgeiger.com
+- **Security Contact:** kontakt@lukas-geiger-ai.de
 
 ### Frequently Asked Questions (FAQ)
 

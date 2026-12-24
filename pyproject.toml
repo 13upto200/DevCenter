@@ -2,7 +2,7 @@
 name = "devcenter-suite"
 version = "1.0.3"
 description = "Entwickler-Zentrale: Build, Analyse, Sync und AI-Assistent"
-authors = [{ name = "Lukas Geiger", email = "support@lukasgeiger.com" }]
+authors = [{ name = "Lukas Geiger", email = "kontakt@lukas-geiger-ai.de" }]
 requires-python = ">=3.11"
 license = { file = "LICENSE" }
 license-files = ["LICENSE", "NOTICE", "THIRD_PARTY_LICENSES.md", "THIRD_PARTY_LICENSES.txt", "CONTRIBUTING.md"]

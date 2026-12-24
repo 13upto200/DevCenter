@@ -12,17 +12,12 @@
 [![Attribution: NOTICE](https://img.shields.io/badge/Attribution-NOTICE-blue.svg)](NOTICE)
 [![Plattform](https://img.shields.io/badge/Plattform-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey)](https://github.com/dev-bricks/DevCenter)
 [![UI: PySide6](https://img.shields.io/badge/UI-PySide6%20%7C%20Qt-41cd52)](https://www.qt.io/)
-[![Datenschutz: 100% Offline](https://img.shields.io/badge/Datenschutz-100%25%20Offline%20%7C%20Zero--Egress-success)](SECURITY.md)
 [![Sicherheit: RunAsInvoker](https://img.shields.io/badge/Sicherheit-RunAsInvoker%20%7C%20Non--Elevation-success)](SECURITY.md)
 [![Sicherheit: Lokaler Keyring](https://img.shields.io/badge/Sicherheit-Keyring%20Secret%20Vault-brightgreen)](SECURITY.md)
-[![Sicherheits-SLA: 48h / 5d Triage](https://img.shields.io/badge/Sicherheits--SLA-48h%20%7C%205d%20Triage-blue)](SECURITY.md)
 [![Code Style: Ruff](https://img.shields.io/badge/Code%20Style-Ruff-black)](https://github.com/astral-sh/ruff)
-[![Drittanbieter: Geprüft](https://img.shields.io/badge/Drittanbieter-Gepr%C3%BCft%20%7C%20Level%201%20SBOM-brightgreen)](THIRD_PARTY_LICENSES.md)
 [![Level 1 SBOM: Plain Text](https://img.shields.io/badge/Level%201%20SBOM-Plain--Text%20Companion-brightgreen)](THIRD_PARTY_LICENSES.txt)
-[![Tests: 260 Bestanden](https://img.shields.io/badge/tests-260%20bestanden%20%7C%20100%25%20gr%C3%BCn-brightgreen)](tests/)
 [![Marketing Log](https://img.shields.io/badge/Marketing%20Log-aktiv-blue)](MARKETING-LOG.txt)
 [![LLM Context](https://img.shields.io/badge/LLM--Context-llms.txt-blue)](llms.txt)
-[![Zuletzt geprüft](https://img.shields.io/badge/Zuletzt%20gepr%C3%BCft-2026--10--18-blue)](CHANGELOG.md)
 [![Beitragsrichtlinie: Guidelines](https://img.shields.io/badge/Beitragsrichtlinie-Guidelines-blue)](CONTRIBUTING.md)
 [![Ökosystem: dev-bricks](https://img.shields.io/badge/%C3%96kosystem-dev--bricks-purple)](https://github.com/dev-bricks)
 [![Dachverband: open-bricks](https://img.shields.io/badge/Dachverband-open--bricks-blueviolet)](https://github.com/open-bricks)
@@ -39,7 +34,7 @@
 - [1. Hauptmerkmale & Highlights](#1-merkmale)
 - [2. Systemarchitektur & PySide6-Design](#2-architektur)
 - [3. Zielgruppen-Personas & Auffindbarkeit](#3-zielgruppen-personas--auffindbarkeit)
-- [4. Vergleichsmatrix vs. Alternativen](#4-vergleichsmatrix-vs-alternativen)
+- [4. Eigenschaften im Überblick](#4-vergleichsmatrix-vs-alternativen)
 - [5. Duale Mermaid-Diagramme & Datenfluss](#5-duale-mermaid-diagramme--datenfluss)
 - [6. Governance & Laufzeit-Invarianten](#6-governance--laufzeit-invarianten)
 - [7. Editor & Code-Ergonomie](#7-editor--code-ergonomie)
@@ -77,7 +72,7 @@
 | **Zero-Egress-Invariante** | 100% Offline-Standard, null Telemetrie, null Pingbacks |
 | **Ausführungsgrenze** | Strikt unprivilegierter `RunAsInvoker`-Benutzerbereich |
 | **Schlüsselverwaltung** | Betriebssystem-nativer Tresor (Windows Credential Manager / Keyring) |
-| **Sicherheits-SLA** | 48h Reaktionsbestätigung / 5 Werktage Triage-Zusage |
+| **Sicherheits-SLA** | 48h Reaktionsbestätigung / 5 Werktage Triage-Zielfrist |
 | **Open-Source-Lizenz** | GNU General Public License v3.0 ([LICENSE](LICENSE)) |
 | **Attributions-Hinweis** | Kanonische Open-Source-Attribution ([NOTICE](NOTICE)) |
 
@@ -165,22 +160,20 @@ DevCenter richtet sich gezielt an vier Entwickler-Profile mit spezialisierten An
 <a id="vergleichsmatrix"></a>
 <a id="why-devcenter"></a>
 <a id="warum-devcenter"></a>
-## 4. Vergleichsmatrix vs. Alternativen
+## 4. Eigenschaften im Überblick
 
-Die folgende 10-dimensionale Vergleichsmatrix stellt DevCenter gängigen Entwicklungsumgebungen gegenüber, verknüpft mit unseren Governance- & Laufzeit-Invarianten (`INV-LOCAL-01` bis `INV-SLA-10`):
-
-| Bewertungsdimension | DevCenter | VS Code | PyCharm Comm. | Thonny | CLI-Werkzeuge | Invarianten-Bezug |
-|---|---|---|---|---|---|---|
-| **100% Offline / Zero-Egress** | **JA (Strikt)** | Konfiguration nötig | Telemetrie aktiv | JA | JA | `INV-LOCAL-01` |
-| **Native Qt/PySide6 Desktop-UI** | **JA** | NEIN (Electron) | NEIN (JVM) | NEIN (Tk) | N/A | `INV-USER-08` |
-| **Integrierte PyInstaller-GUI** | **JA (Eingebaut)** | Plugin nötig | Plugin nötig | NEIN | Manuell CLI | `INV-PERM-07` |
-| **Multi-Resolution ICO-Konverter** | **JA (Pillow)** | NEIN | NEIN | NEIN | Separates Tool | `INV-SECURITY-06` |
-| **Automatisierte Lizenz-SBOM** | **JA (Eingebaut)** | NEIN | NEIN | NEIN | Separates Tool | `INV-PERM-07` |
-| **Inerter AST-Komplexitäts-Parser** | **JA (ast)** | Plugin nötig | Eingebaut | Basis | Nur CLI | `INV-STATIC-05` |
-| **Automatische UTF-8-Reparatur (ftfy)** | **JA (Eingebaut)** | Manuell | Manuell | Basis | Nur CLI | `INV-LOCAL-01` |
-| **Nativer Keyring-Geheimnistresor** | **JA (keyring)** | Plugin-abhängig | Plugin-abhängig | NEIN | N/A | `INV-KEYRING-03` |
-| **Redigierter Workspace-Export** | **JA (JSON v1)** | NEIN | NEIN | NEIN | Manuelles Skript | `INV-EXPORT-04` |
-| **Sicherheits-SLA & Patch-Floors** | **JA (48h / 5d)** | Allgemeines SLA | Allgemeines SLA | Community | Unverwaltet | `INV-SLA-10` |
+| Bewertungsdimension | DevCenter | Invarianten-Bezug |
+|---|---|---|
+| **100% Offline / Zero-Egress** | **JA (Strikt)** | `INV-LOCAL-01` |
+| **Native Qt/PySide6 Desktop-UI** | **JA** | `INV-USER-08` |
+| **Integrierte PyInstaller-GUI** | **JA (Eingebaut)** | `INV-PERM-07` |
+| **Multi-Resolution ICO-Konverter** | **JA (Pillow)** | `INV-SECURITY-06` |
+| **Automatisierte Lizenz-SBOM** | **JA (Eingebaut)** | `INV-PERM-07` |
+| **Inerter AST-Komplexitäts-Parser** | **JA (ast)** | `INV-STATIC-05` |
+| **Automatische UTF-8-Reparatur (ftfy)** | **JA (Eingebaut)** | `INV-LOCAL-01` |
+| **Nativer Keyring-Geheimnistresor** | **JA (keyring)** | `INV-KEYRING-03` |
+| **Redigierter Workspace-Export** | **JA (JSON v1)** | `INV-EXPORT-04` |
+| **Sicherheits-SLA & Patch-Floors** | **JA (48h / 5d)** | `INV-SLA-10` |
 
 ---
 
@@ -296,7 +289,7 @@ DevCenter garantiert 10 strikte Architektur-, Sicherheits- und Lieferketten-Inva
 | `INV-PERM-07` | **100% Permissive / Separation** | Lizenzierung | GPLv3-Suite mit dynamischer LGPL-Qt-Verlinkung und PyInstaller Bootloader Exception; Anwender-Code bleibt frei. |
 | `INV-USER-08` | **Unprivileged RunAsInvoker** | Betriebssystemsicherheit | DevCenter läuft vollständig im unprivilegierten Standard-Benutzerbereich; keine UAC-Prompts oder Treiber nötig. |
 | `INV-MULTI-09` | **Multi-Host Sync Discipline** | Repository-Hygiene | Konforme Plan-D-Git-Struktur; `.gitignore` blockiert Cloud-Sync-Konflikte, Locks und temporäre Build-Dateien. |
-| `INV-SLA-10` | **48h / 5d Security SLA** | Sicherheitsmeldungen | Dedizierte Sicherheitskontakte mit 48h Eingangsbestätigung und 5 Werktagen technischer Triage-Zusage. |
+| `INV-SLA-10` | **48h / 5d Security SLA** | Sicherheitsmeldungen | Dedizierte Sicherheitskontakte mit 48h Eingangsbestätigung und 5 Werktagen technischer Triage-Zielfrist. |
 
 ---
 
@@ -555,8 +548,8 @@ DevCenter pflegt ein lückenloses Level 1 Software Bill of Materials (SBOM) und 
 
 DevCenter arbeitet strikt offline und unprivilegiert (`RunAsInvoker`). Netzwerkverbindungen erfolgen ausschließlich auf ausdrückliche Anforderung des Nutzers.
 
-- **Schwachstellenmeldung**: 48 Stunden Eingangsbestätigung und 5 Werktage technische Triage-Zusage.
-- **Sicherheitskontakte**: `security@dev-bricks.org`, `security@open-bricks.org`, `security@ellmos.ai`.
+- **Schwachstellenmeldung**: 48 Stunden Eingangsbestätigung und 5 Werktage technische Triage-Zielfrist.
+- **Sicherheitskontakte**: `kontakt@lukas-geiger-ai.de`.
 - **Gesetzlicher Haftungsausschluss (§ 521 BGB)**: DevCenter wird unentgeltlich als Open-Source-Software unter der GNU General Public License v3.0 bereitgestellt. Gemäß den gesetzlichen Bestimmungen des deutschen Schenkungs- und Gefälligkeitsrechts (§ 521 BGB) ist die Haftung des Autors auf Vorsatz und grobe Fahrlässigkeit beschränkt. Die Nutzung erfolgt auf eigenes Risiko.
 
 ### 🌐 Geschwister-Werkzeuge & Ökosystem-Matrix

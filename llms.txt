@@ -39,7 +39,7 @@ Privacy and Safety:
 7. `INV-PERM-07` (100% Permissive / Separation): GPLv3 suite with dynamic LGPL Qt linking and PyInstaller Bootloader Exception.
 8. `INV-USER-08` (Unprivileged RunAsInvoker): Runs purely in standard user space without requiring administrator elevation.
 9. `INV-MULTI-09` (Multi-Host Sync Discipline): Adheres to Plan D repository hygiene; .gitignore blocks sync conflict files and locks.
-10. `INV-SLA-10` (48h / 5d Security SLA): Dedicated security disclosure channels with 48h initial response and 5-day triage commitment.
+10. `INV-SLA-10` (48h / 5d Security SLA): Dedicated security disclosure channels with 48h initial response and 5-day triage goal.
 
 ## Important Files
 

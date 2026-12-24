@@ -14,14 +14,10 @@
 [![Attribution: NOTICE](https://img.shields.io/badge/Attribution-NOTICE-blue.svg)](NOTICE)
 [![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey)](https://github.com/dev-bricks/DevCenter)
 [![UI: PySide6](https://img.shields.io/badge/UI-PySide6%20%7C%20Qt-41cd52)](https://www.qt.io/)
-[![Privacy: 100% Offline](https://img.shields.io/badge/privacy-100%25%20Offline%20%7C%20Zero--Egress-success)](SECURITY.md)
 [![Security: RunAsInvoker](https://img.shields.io/badge/Security-RunAsInvoker%20%7C%20Non--Elevation-success)](SECURITY.md)
 [![Security: Local Keyring](https://img.shields.io/badge/security-Keyring%20Secret%20Vault-brightgreen)](SECURITY.md)
-[![Security SLA: 48h / 5d triage](https://img.shields.io/badge/Security%20SLA-48h%20Response%20%7C%205d%20Triage-blue)](SECURITY.md)
 [![Code Style: Ruff](https://img.shields.io/badge/Code%20Style-Ruff-black)](https://github.com/astral-sh/ruff)
-[![Third-Party: Audited](https://img.shields.io/badge/Third--Party-Audited%20%7C%20Level%201%20SBOM-brightgreen)](THIRD_PARTY_LICENSES.md)
 [![Level 1 SBOM: Plain Text](https://img.shields.io/badge/Level%201%20SBOM-Plain--Text%20Companion-brightgreen)](THIRD_PARTY_LICENSES.txt)
-[![Tests: 260 Passed](https://img.shields.io/badge/tests-260%20passed%20%7C%20100%25%20green-brightgreen)](tests/)
 [![Marketing Log](https://img.shields.io/badge/Marketing%20Log-active-blue)](MARKETING-LOG.txt)
 [![LLM Context](https://img.shields.io/badge/LLM--Context-llms.txt-blue)](llms.txt)
 [![Last Checked](https://img.shields.io/badge/Last--Checked-2026--10--18-blue)](CHANGELOG.md)
@@ -41,7 +37,7 @@
 - [1. 主な機能とハイライト](#1-features)
 - [2. システムアーキテクチャと PySide6 設計](#2-architecture)
 - [3. 対象ペルソナと発見しやすさ](#3-target-personas--discoverability)
-- [4. 代替ツールとの比較マトリクス](#4-comparative-matrix-vs-alternatives)
+- [4. 特徴の一覧](#4-comparative-matrix-vs-alternatives)
 - [5. 2 種類の Mermaid 図とデータフロー](#5-dual-mermaid-diagrams--data-flow)
 - [6. ガバナンスと実行時インバリアント](#6-governance--runtime-invariants)
 - [7. エディタとコーディングの人間工学](#7-editor--code-ergonomics)
@@ -167,22 +163,20 @@ DevCenter は、専用のワークフローと保証を備え、4 つの異な�
 <a id="vergleichsmatrix"></a>
 <a id="why-devcenter"></a>
 <a id="warum-devcenter"></a>
-## 4. 代替ツールとの比較マトリクス
+## 4. 特徴の一覧
 
-以下の 10 次元の比較マトリクスは、DevCenter を標準的な Python 開発環境と対比したもので、ガバナンスおよび実行時インバリアント（`INV-LOCAL-01` から `INV-SLA-10`）に直接対応付けられています。
-
-| 評価項目 | DevCenter | VS Code | PyCharm Comm. | Thonny | CLI ツールチェーン | インバリアントとの対応 |
-|---|---|---|---|---|---|---|
-| **100% オフライン / ゼロ・エグレス** | **あり（厳格）** | 設定が必要 | テレメトリ有効 | あり | あり | `INV-LOCAL-01` |
-| **ネイティブ Qt/PySide6 デスクトップ UI** | **あり** | なし（Electron） | なし（JVM） | なし（Tk） | 該当なし | `INV-USER-08` |
-| **統合 PyInstaller GUI** | **あり（内蔵）** | プラグインが必要 | プラグインが必要 | なし | 手動 CLI | `INV-PERM-07` |
-| **複数解像度 ICO コンバータ** | **あり（Pillow）** | なし | なし | なし | 別ツール | `INV-SECURITY-06` |
-| **ライセンス SBOM の自動抽出** | **あり（内蔵）** | なし | なし | なし | 別ツール | `INV-PERM-07` |
-| **非実行型 AST 複雑度パーサー** | **あり（ast）** | プラグインが必要 | 内蔵 | 基本的 | CLI のみ | `INV-STATIC-05` |
-| **エンコーディング自動修復（ftfy）** | **あり（内蔵）** | 手動 | 手動 | 基本的 | CLI のみ | `INV-LOCAL-01` |
-| **ネイティブキーリング・シークレットボールト** | **あり（keyring）** | プラグインが必要 | プラグインが必要 | なし | 該当なし | `INV-KEYRING-03` |
-| **墨消し済みワークスペースエクスポート** | **あり（JSON v1）** | なし | なし | なし | 手動スクリプト | `INV-EXPORT-04` |
-| **セキュリティ SLA とパッチフロア** | **あり（48h / 5d）** | 一般的な SLA | 一般的な SLA | コミュニティ | 管理なし | `INV-SLA-10` |
+| 評価項目 | DevCenter |
+|---|---|
+| **100% オフライン / ゼロ・エグレス** | **あり（厳格）** |
+| **ネイティブ Qt/PySide6 デスクトップ UI** | **あり** |
+| **統合 PyInstaller GUI** | **あり（内蔵）** |
+| **複数解像度 ICO コンバータ** | **あり（Pillow）** |
+| **ライセンス SBOM の自動抽出** | **あり（内蔵）** |
+| **非実行型 AST 複雑度パーサー** | **あり（ast）** |
+| **エンコーディング自動修復（ftfy）** | **あり（内蔵）** |
+| **ネイティブキーリング・シークレットボールト** | **あり（keyring）** |
+| **墨消し済みワークスペースエクスポート** | **あり（JSON v1）** |
+| **セキュリティ SLA とパッチフロア** | **あり（48h / 5d）** |
 
 ---
 
@@ -298,7 +292,7 @@ DevCenter は、そのライフサイクル全体を通じて、アーキテク�
 | `INV-PERM-07` | **100% 寛容 / 分離** | ライセンスとコンプライアンス | 動的 LGPL Qt リンクと PyInstaller Bootloader Exception を備えた GPLv3 スイート。バンドルされたユーザーアプリは自由を保持します。 |
 | `INV-USER-08` | **非特権 RunAsInvoker** | オペレーティングシステムのセキュリティ | DevCenter は厳格に非特権のユーザー空間で動作します。管理者権限、UAC プロンプト、ドライバーは不要です。 |
 | `INV-MULTI-09` | **マルチホスト同期の規律** | リポジトリの衛生管理 | Git リポジトリは Plan D 標準に厳格に従います。`.gitignore` がクラウド同期の競合、ロック、一時的な成果物を遮断します。 |
-| `INV-SLA-10` | **48h / 5d セキュリティ SLA** | 脆弱性の開示 | 初回応答 48 時間、5 営業日以内のトリアージを保証する専用のセキュリティ対応窓口。 |
+| `INV-SLA-10` | **48h / 5d セキュリティ SLA** | 脆弱性の開示 | 初回応答 48 時間、5 営業日以内のトリアージを目標とする専用のセキュリティ対応窓口。 |
 
 ---
 
@@ -558,7 +552,7 @@ DevCenter は、包括的な Level 1 ソフトウェア部品表（SBOM）とラ
 DevCenter は厳格にローカルファーストかつ非特権（`RunAsInvoker`）で動作します。ネットワークアクセスは、ユーザーが明示的に開始した場合にのみ発生します。
 
 - **脆弱性の開示**: 48 時間以内の受領応答と、5 営業日以内のトリアージを確約します。
-- **報告先**: `security@dev-bricks.org`、`security@open-bricks.org`、`security@ellmos.ai`。
+- **報告先**: `kontakt@lukas-geiger-ai.de`。
 - **法定責任免責事項（§ 521 BGB）**: DevCenter は、GNU General Public License v3.0 に基づくオープンソースソフトウェアとして無償で提供されます。ドイツの無償契約に関する法規定（§ 521 BGB / Gefälligkeitsrecht）に従い、作者の責任は故意および重過失に限定されます。自己責任でご使用ください。
 
 ### 🌐 姉妹ツールとエコシステムマトリクス
