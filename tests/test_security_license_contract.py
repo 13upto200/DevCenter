@@ -187,10 +187,7 @@ def test_security_policy_sla_and_contacts() -> None:
     assert sec_file.is_file(), "SECURITY.md must exist"
     content = sec_file.read_text(encoding="utf-8")
 
-    assert "security@dev-bricks.org" in content, "security@dev-bricks.org missing from SECURITY.md"
-    assert "security@open-bricks.org" in content, "security@open-bricks.org missing from SECURITY.md"
-    assert "security@ellmos.ai" in content, "security@ellmos.ai missing from SECURITY.md"
-    assert "support@lukasgeiger.com" in content, "support@lukasgeiger.com missing from SECURITY.md"
+    assert "kontakt@lukas-geiger-ai.de" in content, "kontakt@lukas-geiger-ai.de missing from SECURITY.md"
     assert "security/advisories/new" in content, "Direct advisory drafting URL missing from SECURITY.md"
     assert "48" in content, "48h initial acknowledgment SLA missing"
     assert "5" in content, "5-day triage commitment missing"

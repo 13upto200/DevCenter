@@ -142,5 +142,5 @@ INV-SECURITY-06: PASS (Vulnerability Floors; Pillow>=12.3.0, keyring>=25.0.0, py
 INV-PERM-07: PASS (100% Permissive / Separation; LGPLv3 dynamic linking & PyInstaller bootloader exception)
 INV-USER-08: PASS (Unprivileged RunAsInvoker; strictly user-space non-elevation)
 INV-MULTI-09: PASS (Multi-Host Sync Discipline; .gitignore prevents sync conflict copies and locks)
-INV-SLA-10: PASS (48h / 5d Security SLA; binding security response commitments)
+INV-SLA-10: PASS (48h / 5d Security SLA; security response goals)
 # =============================================================================

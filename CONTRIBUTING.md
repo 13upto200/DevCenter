@@ -50,7 +50,7 @@ Damit bestätigen Sie, dass Sie das Recht haben, den Code unter der Projektlizen
 | `INV-PERM-07` | 100% Permissive / Separation | GPLv3-Suite mit dynamischer PySide6 LGPL-Verlinkung und PyInstaller Bootloader Special Exception. |
 | `INV-USER-08` | Unprivileged RunAsInvoker | Strikt unprivilegierte Ausführung im regulären Benutzerkontext ohne Administrator-/UAC-Rechte. |
 | `INV-MULTI-09` | Multi-Host Sync Discipline | Plan D Git-Hygiene; `.gitignore` blockiert Sync-Konfliktdateien, Host-Nebenstände und Locks. |
-| `INV-SLA-10` | 48h / 5d Security SLA | Verbindliche Sicherheitsreaktionszeiten mit 48h Erstprüfung und 5 Tagen Triage. |
+| `INV-SLA-10` | 48h / 5d Security SLA | Angestrebte Sicherheitsreaktionszeiten mit 48h Erstprüfung und 5 Tagen Triage. |
 
 ### Plan D Source of Truth & Entwicklungs-Workflow
 
@@ -63,11 +63,8 @@ Da dieses Softwareprojekt unentgeltlich als Open-Source-Software bereitgestellt 
 
 ### Sicherheits-SLA & Kontakt
 
-Verbindliche Sicherheits-SLA: 48 Stunden Reaktionszeit auf Meldungen, 5 Tage Triage-Frist. Sicherheitsrelevante Schwachstellen bitte vertraulich melden an:
-- `security@dev-bricks.org`
-- `security@open-bricks.org`
-- `support@lukasgeiger.com`
-- `lukas@open-bricks.org`
+Angestrebte Sicherheits-SLA: 48 Stunden Reaktionszeit auf Meldungen, 5 Tage Triage-Frist. Sicherheitsrelevante Schwachstellen bitte vertraulich melden an:
+- `kontakt@lukas-geiger-ai.de`
 
 ### Version-Freeze-Disziplin (T-20260920-167562623)
 
@@ -137,7 +134,7 @@ This certifies that you have the right to submit the code under the project lice
 | `INV-PERM-07` | 100% Permissive / Separation | GPLv3 suite with dynamic PySide6 LGPL linking and PyInstaller Bootloader Special Exception. |
 | `INV-USER-08` | Unprivileged RunAsInvoker | Strictly unprivileged execution in user space without administrator/UAC elevation. |
 | `INV-MULTI-09` | Multi-Host Sync Discipline | Plan D Git hygiene; `.gitignore` blocks cloud-sync conflicts, host-specific tokens and locks. |
-| `INV-SLA-10` | 48h / 5d Security SLA | Binding security commitments: 48h initial response, 5-day triage commitment. |
+| `INV-SLA-10` | 48h / 5d Security SLA | Targeted security goals: 48h initial response, 5-day triage goal. |
 
 ### Plan D Source of Truth & Development Workflow
 
@@ -150,11 +147,8 @@ As this open-source software project is provided free of charge, liability under
 
 ### Security Response SLA & Contacts
 
-Binding Security SLA: 48-hour initial response to vulnerability reports, 5-day triage deadline. Report security concerns confidentially to:
-- `security@dev-bricks.org`
-- `security@open-bricks.org`
-- `support@lukasgeiger.com`
-- `lukas@open-bricks.org`
+Targeted Security SLA: 48-hour initial response to vulnerability reports, 5-day triage deadline. Report security concerns confidentially to:
+- `kontakt@lukas-geiger-ai.de`
 
 ### Version Freeze Discipline (T-20260920-167562623)
 

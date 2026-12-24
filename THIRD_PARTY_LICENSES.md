@@ -106,7 +106,7 @@ DevCenter and all bundled tools run strictly in unprivileged user space (`RunAsI
 | `INV-PERM-07` | **100% Permissive / Separation** | `PySide6` (LGPL-3.0), `PyInstaller` (Bootloader Exception) | Dynamic Qt linking preserves user upgrade freedom; PyInstaller Bootloader Exception avoids relicensing user code. |
 | `INV-USER-08` | **Unprivileged RunAsInvoker** | Standard library, `PySide6` | Strictly unprivileged user space; zero administrative privileges, UAC elevation prompts, or kernel drivers. |
 | `INV-MULTI-09` | **Multi-Host Sync Discipline** | Git repository, `.gitignore` | Cloud-sync conflict copies (`*.sync-conflict-*`, `*-CONFLIT-*`) and agent locks (`LOCK.*`) barred from tree. |
-| `INV-SLA-10` | **48h / 5d Security SLA** | Security contacts & `SECURITY.md` | Binding 48-hour response acknowledgement and 5-business-day triage commitment. |
+| `INV-SLA-10` | **48h / 5d Security SLA** | Security contacts & `SECURITY.md` | Targeted 48-hour response acknowledgement and 5-business-day triage goal. |
 
 ---
 

@@ -14,14 +14,10 @@
 [![署名：NOTICE](https://img.shields.io/badge/Attribution-NOTICE-blue.svg)](NOTICE)
 [![平台](https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey)](https://github.com/dev-bricks/DevCenter)
 [![界面：PySide6](https://img.shields.io/badge/UI-PySide6%20%7C%20Qt-41cd52)](https://www.qt.io/)
-[![隐私：100% 离线](https://img.shields.io/badge/privacy-100%25%20Offline%20%7C%20Zero--Egress-success)](SECURITY.md)
 [![安全：RunAsInvoker](https://img.shields.io/badge/Security-RunAsInvoker%20%7C%20Non--Elevation-success)](SECURITY.md)
 [![安全：本地密钥环](https://img.shields.io/badge/security-Keyring%20Secret%20Vault-brightgreen)](SECURITY.md)
-[![安全 SLA：48 小时 / 5 天分诊](https://img.shields.io/badge/Security%20SLA-48h%20Response%20%7C%205d%20Triage-blue)](SECURITY.md)
 [![代码风格：Ruff](https://img.shields.io/badge/Code%20Style-Ruff-black)](https://github.com/astral-sh/ruff)
-[![第三方：已审计](https://img.shields.io/badge/Third--Party-Audited%20%7C%20Level%201%20SBOM-brightgreen)](THIRD_PARTY_LICENSES.md)
 [![Level 1 SBOM：纯文本](https://img.shields.io/badge/Level%201%20SBOM-Plain--Text%20Companion-brightgreen)](THIRD_PARTY_LICENSES.txt)
-[![测试：260 项通过](https://img.shields.io/badge/tests-260%20passed%20%7C%20100%25%20green-brightgreen)](tests/)
 [![营销日志](https://img.shields.io/badge/Marketing%20Log-active-blue)](MARKETING-LOG.txt)
 [![LLM 上下文](https://img.shields.io/badge/LLM--Context-llms.txt-blue)](llms.txt)
 [![最近检查](https://img.shields.io/badge/Last--Checked-2026--10--18-blue)](CHANGELOG.md)
@@ -41,7 +37,7 @@
 - [1. 主要特性与亮点](#1-features)
 - [2. 系统架构与 PySide6 设计](#2-architecture)
 - [3. 目标用户画像与可发现性](#3-target-personas--discoverability)
-- [4. 与替代方案的对比矩阵](#4-comparative-matrix-vs-alternatives)
+- [4. 特性一览](#4-comparative-matrix-vs-alternatives)
 - [5. 双 Mermaid 图表与数据流](#5-dual-mermaid-diagrams--data-flow)
 - [6. 治理与运行时不变量](#6-governance--runtime-invariants)
 - [7. 编辑器与代码人体工学](#7-editor--code-ergonomics)
@@ -167,22 +163,20 @@ DevCenter 面向四类不同的开发者，提供专门的工作流和保障：
 <a id="vergleichsmatrix"></a>
 <a id="why-devcenter"></a>
 <a id="warum-devcenter"></a>
-## 4. 与替代方案的对比矩阵
+## 4. 特性一览
 
-下面这份 10 维度对比矩阵将 DevCenter 与标准 Python 开发环境进行对照，并直接映射到我们的治理与运行时不变量（`INV-LOCAL-01` 至 `INV-SLA-10`）：
-
-| 评估维度 | DevCenter | VS Code | PyCharm Comm. | Thonny | CLI 工具链 | 不变量链接 |
-|---|---|---|---|---|---|---|
-| **100% 离线 / 零外泄** | **是（严格）** | 需配置 | 遥测启用 | 是 | 是 | `INV-LOCAL-01` |
-| **原生 Qt/PySide6 桌面 UI** | **是** | 否（Electron） | 否（JVM） | 否（Tk） | 不适用 | `INV-USER-08` |
-| **集成 PyInstaller GUI** | **是（内置）** | 需插件 | 需插件 | 否 | 手动 CLI | `INV-PERM-07` |
-| **多分辨率 ICO 转换器** | **是（Pillow）** | 否 | 否 | 否 | 独立工具 | `INV-SECURITY-06` |
-| **自动化许可证 SBOM 提取** | **是（内置）** | 否 | 否 | 否 | 独立工具 | `INV-PERM-07` |
-| **不执行代码的 AST 复杂度解析器** | **是（ast）** | 需插件 | 内置 | 基础 | 仅 CLI | `INV-STATIC-05` |
-| **自动化编码修复（ftfy）** | **是（内置）** | 手动 | 手动 | 基础 | 仅 CLI | `INV-LOCAL-01` |
-| **原生密钥环密钥保险库** | **是（keyring）** | 需插件 | 需插件 | 否 | 不适用 | `INV-KEYRING-03` |
-| **脱敏工作区导出** | **是（JSON v1）** | 否 | 否 | 否 | 手动脚本 | `INV-EXPORT-04` |
-| **安全 SLA 与补丁下限** | **是（48 小时 / 5 天）** | 通用 SLA | 通用 SLA | 社区 | 无人管理 | `INV-SLA-10` |
+| 评估维度 | DevCenter | 不变量链接 |
+|---|---|---|
+| **100% 离线 / 零外泄** | **是（严格）** | `INV-LOCAL-01` |
+| **原生 Qt/PySide6 桌面 UI** | **是** | `INV-USER-08` |
+| **集成 PyInstaller GUI** | **是（内置）** | `INV-PERM-07` |
+| **多分辨率 ICO 转换器** | **是（Pillow）** | `INV-SECURITY-06` |
+| **自动化许可证 SBOM 提取** | **是（内置）** | `INV-PERM-07` |
+| **不执行代码的 AST 复杂度解析器** | **是（ast）** | `INV-STATIC-05` |
+| **自动化编码修复（ftfy）** | **是（内置）** | `INV-LOCAL-01` |
+| **原生密钥环密钥保险库** | **是（keyring）** | `INV-KEYRING-03` |
+| **脱敏工作区导出** | **是（JSON v1）** | `INV-EXPORT-04` |
+| **安全 SLA 与补丁下限** | **是（48 小时 / 5 天）** | `INV-SLA-10` |
 
 ---
 
@@ -298,7 +292,7 @@ DevCenter 在其整个生命周期内严格执行 10 项架构、安全和供应
 | `INV-PERM-07` | **100% 宽松许可 / 分离** | 许可与合规 | GPLv3 套件，采用动态 LGPL Qt 链接及 PyInstaller Bootloader 例外；打包的用户应用保留其自由。 |
 | `INV-USER-08` | **非特权 RunAsInvoker** | 操作系统安全 | DevCenter 严格在非特权用户空间中运行；无需管理员权限、UAC 提示或驱动程序。 |
 | `INV-MULTI-09` | **多主机同步规范** | 仓库卫生 | Git 仓库严格遵循 Plan D 标准；`.gitignore` 阻止云同步冲突、锁文件和临时产物。 |
-| `INV-SLA-10` | **48 小时 / 5 天安全 SLA** | 漏洞披露 | 专用安全响应渠道，保证 48 小时内首次响应并承诺 5 个工作日内完成分诊。 |
+| `INV-SLA-10` | **48 小时 / 5 天安全 SLA** | 漏洞披露 | 专用安全响应渠道，力争 48 小时内首次响应并力争 5 个工作日内完成分诊。 |
 
 ---
 
@@ -557,8 +551,8 @@ DevCenter 维护完整的 Level 1 软件物料清单（SBOM）和许可证透明
 
 DevCenter 严格以本地优先且非特权（`RunAsInvoker`）方式运行。仅在用户明确发起时才会访问网络。
 
-- **漏洞披露**：48 小时内确认响应，并承诺 5 个工作日内完成分诊。
-- **报告联系方式**：`security@dev-bricks.org`、`security@open-bricks.org`、`security@ellmos.ai`。
+- **漏洞披露**：48 小时内确认响应，并力争 5 个工作日内完成分诊。
+- **报告联系方式**：`kontakt@lukas-geiger-ai.de`。
 - **法定责任免责声明（§ 521 BGB）**：DevCenter 作为开源软件，依据 GNU 通用公共许可证 v3.0 免费提供。依照德国法定无偿合同法（§ 521 BGB / Gefälligkeitsrecht），作者的责任仅限于故意和重大过失。使用风险自负。
 
 ### 🌐 同系列工具与生态矩阵
