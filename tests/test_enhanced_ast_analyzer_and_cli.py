@@ -14,6 +14,10 @@ Prüft Erkennung von:
 """
 
 import json
+import os
+import subprocess
+import sys
+from pathlib import Path
 import pytest
 
 from core.cli import run_cli
@@ -227,3 +231,57 @@ def test_json_mode_keeps_stdout_pure_even_with_debug_log(tmp_path, capsys, comma
     argv = [command] if command == "--check" else [command, str(tmp_path)]
     run_cli(argv + ["--json", "--debug"])
     json.loads(capsys.readouterr().out)
+
+
+def _types(analyzer, code):
+    return [w["type"] for w in analyzer.analyze_code(code).warnings]
+
+
+@pytest.mark.parametrize("code", [
+    "class A:\n    @property\n    def x(self): return 1\n    @x.setter\n    def x(self, v): pass\n    @x.setter\n    def x(self, v): pass\n",
+    "class A:\n    def f(self): pass\n    @other.setter\n    def f(self, v): pass\n",
+])
+def test_duplicate_accessors_are_reported(analyzer, code):
+    assert _types(analyzer, code) == ["DuplicateMethod"]
+
+
+@pytest.mark.parametrize("code", [
+    "def f():\n    yield 1\n    return\n    yield 2\n",
+    "def f(items):\n    for i in items:\n        yield i\n        continue\n        yield\n",
+])
+def test_dead_yield_in_real_generator_is_reported(analyzer, code):
+    assert _types(analyzer, code) == ["UnreachableCode"]
+
+
+@pytest.mark.parametrize("code, expected", [
+    ("class A:\n    @deco\n    def f(self): pass\n    def f(self): pass\n", "DuplicateMethod"),
+    ("class A:\n    def f(self): pass\n    @deco\n    def f(self): pass\n", "DuplicateMethod"),
+    ("class A:\n    @property\n    def x(self): return 1\n    @property\n    def x(self): return 2\n", "DuplicateMethod"),
+    ("class A:\n    @property\n    def x(self): return 1\n    def x(self): return 2\n", "DuplicateMethod"),
+    ("@overload\ndef f(a: int): ...\ndef f(a): return a\ndef f(a): return a\n", "DuplicateFunction"),
+    ("def f():\n    return\n    print(1)\n", "UnreachableCode"),
+    ("x = a == None\n", "ComparisonToNone"),
+    ("x = a < b == None\n", "ComparisonToNone"),
+    ("x = a < b is 1\n", "LiteralIdentityComparison"),
+])
+def test_real_findings_stay_reported(analyzer, code, expected):
+    assert _types(analyzer, code) == [expected]
+
+
+@pytest.mark.parametrize("flags", [["--analyze", "FILE", "--json"], ["--analyze", "FILE"], ["--check", "--json"]])
+def test_redirected_output_without_utf8_environment(tmp_path, flags):
+    """Umgeleitete Ausgabe unter cp1252 darf weder abbrechen noch Nicht-ASCII ins JSON schreiben."""
+    sample = tmp_path / "sample.py"
+    sample.write_text("# TODO prüfen \u2192 später\n", encoding="utf-8")
+    env = {k: v for k, v in os.environ.items() if k not in ("PYTHONIOENCODING", "PYTHONUTF8")}
+    if sys.platform != "win32":
+        env["PYTHONIOENCODING"] = "cp1252"
+    src = Path(__file__).resolve().parents[1] / "src"
+    boot = "import sys; sys.path.insert(0, sys.argv.pop(1)); from core.cli import run_cli; sys.exit(run_cli())"
+    argv = [str(sample) if f == "FILE" else f for f in flags]
+    proc = subprocess.run([sys.executable, "-c", boot, str(src), *argv], capture_output=True, env=env, timeout=120)
+    assert proc.returncode == 0, proc.stderr.decode("cp1252", "replace")[-800:]
+    if "--json" in flags:
+        json.loads(proc.stdout.decode("ascii"))
+    else:
+        assert b"TODO" in proc.stdout

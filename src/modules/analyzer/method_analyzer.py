@@ -455,17 +455,46 @@ class MethodAnalyzer:
                 result.undefined_names.add(name)
 
     @staticmethod
-    def _redefines_on_purpose(node) -> bool:
-        """Gleichnamige Definition ist Absicht: overload, property setter/deleter, register, '_'."""
+    def _definition_key(node) -> Optional[str]:
+        """Schlüssel für die Duplikat-Prüfung; None, wenn Gleichnamigkeit Absicht ist.
+
+        overload, register und '_' zählen nicht. Property-Accessoren zum eigenen
+        Namen (@x.setter def x) bekommen einen eigenen Schlüssel je Art.
+        """
         if node.name == '_':
-            return True
+            return None
         for dec in node.decorator_list:
             dec = dec.func if isinstance(dec, ast.Call) else dec
             if isinstance(dec, ast.Name) and dec.id == 'overload':
-                return True
-            if isinstance(dec, ast.Attribute) and dec.attr in ('overload', 'getter', 'setter', 'deleter', 'register'):
-                return True
-        return False
+                return None
+            if isinstance(dec, ast.Attribute):
+                if dec.attr in ('overload', 'register'):
+                    return None
+                owner = dec.value
+                owner_name = owner.id if isinstance(owner, ast.Name) else getattr(owner, 'attr', None)
+                if dec.attr in ('getter', 'setter', 'deleter') and owner_name == node.name:
+                    return f"{node.name}.{dec.attr}"
+        return node.name
+
+    @staticmethod
+    def _lone_yields(tree: ast.AST) -> set:
+        """Yields, die das einzige ihrer Funktion sind (nur sie machen sie zum Generator)."""
+        lone = set()
+        for func in ast.walk(tree):
+            if not isinstance(func, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                continue
+            yields = []
+            todo = list(func.body)
+            while todo:
+                node = todo.pop()
+                if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.Lambda)):
+                    continue
+                if isinstance(node, (ast.Yield, ast.YieldFrom)):
+                    yields.append(node)
+                todo.extend(ast.iter_child_nodes(node))
+            if len(yields) == 1:
+                lone.add(yields[0])
+        return lone
 
     def _check_common_issues(self, tree: ast.AST, result: AnalysisResult, source: str):
         """Prüft auf häufige Code-Probleme"""
@@ -473,16 +502,18 @@ class MethodAnalyzer:
         # 1. Doppelte Funktionsdefinitionen auf Modul-Ebene
         seen_top_functions: Dict[str, int] = {}
         for item in getattr(tree, 'body', []):
-            if isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef)) and not self._redefines_on_purpose(item):
-                if item.name in seen_top_functions:
-                    first_line = seen_top_functions[item.name]
+            if isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef)) and (key := self._definition_key(item)):
+                if key in seen_top_functions:
+                    first_line = seen_top_functions[key]
                     result.warnings.append({
                         'type': 'DuplicateFunction',
                         'message': f"Doppelte Funktion '{item.name}' im Modul-Scope (überschreibt Definition in Zeile {first_line})",
                         'line': item.lineno
                     })
                 else:
-                    seen_top_functions[item.name] = item.lineno
+                    seen_top_functions[key] = item.lineno
+
+        lone_yields = self._lone_yields(tree)
 
         for node in ast.walk(tree):
             # Bare except
@@ -519,16 +550,16 @@ class MethodAnalyzer:
             if isinstance(node, ast.ClassDef):
                 seen_methods: Dict[str, int] = {}
                 for item in node.body:
-                    if isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef)) and not self._redefines_on_purpose(item):
-                        if item.name in seen_methods:
-                            first_line = seen_methods[item.name]
+                    if isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef)) and (key := self._definition_key(item)):
+                        if key in seen_methods:
+                            first_line = seen_methods[key]
                             result.warnings.append({
                                 'type': 'DuplicateMethod',
                                 'message': f"Doppelte Methode '{item.name}' in Klasse '{node.name}' (überschreibt Definition in Zeile {first_line})",
                                 'line': item.lineno
                             })
                         else:
-                            seen_methods[item.name] = item.lineno
+                            seen_methods[key] = item.lineno
 
             # Assert mit Tupel-Literal (immer wahr)
             if isinstance(node, ast.Assert):
@@ -590,7 +621,8 @@ class MethodAnalyzer:
                     for s in stmts:
                         if terminal_found:
                             # 'return; yield' am Blockende macht eine leere Generator-Funktion
-                            if s is stmts[-1] and isinstance(s, ast.Expr) and isinstance(s.value, ast.Yield):
+                            if (terminal_name == 'return' and s is stmts[-1]
+                                    and isinstance(s, ast.Expr) and s.value in lone_yields):
                                 break
                             result.warnings.append({
                                 'type': 'UnreachableCode',

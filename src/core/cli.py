@@ -314,7 +314,7 @@ def run_health_check(as_json: bool = False) -> int:
                 for label, val, ok in results
             ],
         }
-        print(json.dumps(payload, indent=2, ensure_ascii=False))
+        print(json.dumps(payload, indent=2))
         return 0 if all_passed else 1
 
     # Ausgabe
@@ -652,7 +652,7 @@ def run_ast_analysis(
             json.dump(summary, f, indent=2, ensure_ascii=False)
         print(f"[Erfolg] Analyse-Bericht gespeichert unter: {out_p}", file=sys.stderr if as_json else sys.stdout)
     elif as_json:
-        print(json.dumps(summary, indent=2, ensure_ascii=False))
+        print(json.dumps(summary, indent=2))
     else:
         print("\n--- Analyse-Zusammenfassung ---")
         print(f"Dateien analysiert:    {len(py_files)}")
@@ -892,6 +892,10 @@ def run_cli(argv: Optional[list[str]] = None) -> int | argparse.Namespace:
     """
     parser = build_parser()
     args = parser.parse_args(argv)
+
+    # Umgeleitete Ausgabe ist unter Windows cp1252: nicht darstellbare Zeichen ersetzen statt abbrechen
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(errors="replace")
 
     # Logging konfigurieren
     log_level = "DEBUG" if args.debug else (args.log_level or "INFO")
