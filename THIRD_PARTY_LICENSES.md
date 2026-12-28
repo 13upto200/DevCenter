@@ -99,7 +99,7 @@ DevCenter and all bundled tools run strictly in unprivileged user space (`RunAsI
 |---|---|---|---|
 | `INV-LOCAL-01` | **Zero-Egress Default** | All packages (PySide6, Pillow, ftfy, chardet, watchdog) | Zero network sockets created; zero background telemetry, phone-home, or update pingbacks. |
 | `INV-OPTIN-02` | **Opt-In AI Boundary** | `anthropic>=0.18.0` | Client initialized only on explicit user query; prompt text dispatched over HTTPS only with user intent. |
-| `INV-KEYRING-03` | **Keyring Secret Vault** | `keyring>=25.0.0`, `pywin32-ctypes` | Credentials stored exclusively in native OS credential store (Windows Credential Manager); zero plaintext disk storage. |
+| `INV-KEYRING-03` | **Keyring Secret Vault** | `keyring>=25.0.0`, `pywin32-ctypes` | Credentials stored exclusively in native OS credential store (Windows Credential Manager); the app writes no plain text (exception for old installations: `SECURITY.md`). |
 | `INV-EXPORT-04` | **Redacted Workspace Export** | Standard library `json`, `pathlib` | `devcenter-workspace-v1.json` serialization strictly redacts API keys, passwords, and absolute user paths. |
 | `INV-STATIC-05` | **Inert AST Inspection** | Standard library `ast` | Inspects code structures inertly; target files are never imported, executed, or compiled in the analyzer. |
 | `INV-SECURITY-06` | **Vulnerability Floors** | `Pillow>=12.3.0`, `keyring>=25.0.0`, `pytest>=9.1.1` | Patched dependency floors enforced; hardened against GHSA-4x4j-2g7c-83w6 and CVE-2025-7117. |

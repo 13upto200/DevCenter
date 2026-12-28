@@ -282,7 +282,7 @@ DevCenter garantiert 10 strikte Architektur-, Sicherheits- und Lieferketten-Inva
 |---|---|---|---|
 | `INV-LOCAL-01` | **Zero-Egress Default** | Netzwerk & Telemetrie | 100% Offline-Betrieb als Standard; null Telemetrie, null Analyse-Daten, null Hintergrundverbindungen. |
 | `INV-OPTIN-02` | **Opt-In AI Boundary** | Externe KI-Dienste | Claude/Anthropic-Aufrufe erfolgen ausschließlich nach expliziter Nutzereingabe; Prompts werden niemals passiv versendet. |
-| `INV-KEYRING-03` | **Keyring Secret Vault** | Anmeldedaten | API-Schlüssel werden ausschließlich im nativen OS-Tresor (Windows Anmeldeinformationsverwaltung) gespeichert. |
+| `INV-KEYRING-03` | **Keyring Secret Vault** | Anmeldedaten | API-Schlüssel werden im nativen OS-Tresor (Windows Anmeldeinformationsverwaltung) gespeichert; die App schreibt keinen Klartext (Ausnahme für alte Installationen: `SECURITY.md`). |
 | `INV-EXPORT-04` | **Redacted Workspace Export** | Metadaten-Serialisierung | `devcenter-workspace-v1.json` entfernt API-Schlüssel, Passwörter und absolute Pfade für sichere Übergaben. |
 | `INV-STATIC-05` | **Inert AST Inspection** | Statische Code-Analyse | Analyse liest AST-Token rein deklarativ, ohne Zielcode auszuführen oder dynamisch zu importieren. |
 | `INV-SECURITY-06` | **Vulnerability Floors** | Software-Lieferkette | Strikte Minimalversionen für Abhängigkeiten (Pillow >=12.3.0, keyring >=25.0.0, pytest >=9.1.1). |

@@ -285,7 +285,7 @@ DevCenter aplica estrictamente 10 invariantes de arquitectura, seguridad y caden
 |---|---|---|---|
 | `INV-LOCAL-01` | **Zero-Egress Default** | Red y telemetría | Funcionamiento 100 % sin conexión por defecto; cero telemetría, cero analíticas, cero llamadas «phone-home» en segundo plano. |
 | `INV-OPTIN-02` | **Opt-In AI Boundary** | Servicios de IA externos | Las llamadas a la API de Claude/Anthropic se ejecutan únicamente cuando el usuario envía explícitamente un prompt; el texto del prompt nunca se transmite de forma pasiva. |
-| `INV-KEYRING-03` | **Keyring Secret Vault** | Gestión de credenciales | Las credenciales de API se almacenan exclusivamente en los almacenes de credenciales nativos del SO (Windows Credential Manager); cero persistencia en texto plano en disco. |
+| `INV-KEYRING-03` | **Keyring Secret Vault** | Gestión de credenciales | Las credenciales de API se almacenan exclusivamente en los almacenes de credenciales nativos del SO (Windows Credential Manager); la aplicación no escribe texto plano (excepción para instalaciones antiguas: `SECURITY.md`). |
 | `INV-EXPORT-04` | **Redacted Workspace Export** | Serialización de metadatos | Las exportaciones `devcenter-workspace-v1.json` eliminan tokens de API, credenciales y rutas personales absolutas; seguras para el traspaso a equipos. |
 | `INV-STATIC-05` | **Inert AST Inspection** | Análisis estático | El análisis de código inspecciona tokens AST y árboles de sintaxis de forma inerte, sin ejecutar ni importar el código del usuario objetivo. |
 | `INV-SECURITY-06` | **Vulnerability Floors** | Seguridad de la cadena de suministro | Las dependencias de ejecución imponen umbrales mínimos estrictos de vulnerabilidad (Pillow >=12.3.0, keyring >=25.0.0, pytest >=9.1.1). |

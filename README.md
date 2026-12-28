@@ -283,7 +283,7 @@ DevCenter strictly enforces 10 architectural, security, and supply chain invaria
 |---|---|---|---|
 | `INV-LOCAL-01` | **Zero-Egress Default** | Network & Telemetry | 100% offline operation by default; zero telemetry, zero analytics, zero background phone-home calls. |
 | `INV-OPTIN-02` | **Opt-In AI Boundary** | External AI Services | Claude/Anthropic API calls execute only upon explicit user prompt submission; prompt text is never transmitted passively. |
-| `INV-KEYRING-03` | **Keyring Secret Vault** | Credential Management | API credentials stored exclusively in native OS credential stores (Windows Credential Manager); zero plaintext disk persistence. |
+| `INV-KEYRING-03` | **Keyring Secret Vault** | Credential Management | API credentials stored exclusively in native OS credential stores (Windows Credential Manager); the app writes no plain text (exception for old installations: `SECURITY.md`). |
 | `INV-EXPORT-04` | **Redacted Workspace Export** | Metadata Serialization | `devcenter-workspace-v1.json` exports strip API tokens, credentials, and absolute personal paths; safe for team handoff. |
 | `INV-STATIC-05` | **Inert AST Inspection** | Static Analysis | Code analysis inspects AST tokens and syntax trees inertly without executing or importing target user code. |
 | `INV-SECURITY-06` | **Vulnerability Floors** | Supply Chain Security | Runtime dependencies enforce strict vulnerability floors (Pillow >=12.3.0, keyring >=25.0.0, pytest >=9.1.1). |
