@@ -113,7 +113,7 @@ DevCenter is architected around a modular, event-driven PySide6 desktop engine. 
 - **Static AST Engine (`src/modules/analyzer/`)**: Parses Python abstract syntax trees inertly without executing user code. Computes cyclomatic complexity, discovers classes and methods, and checks for unused imports.
 - **Build & Packaging Engine (`src/modules/builder/`)**: Automates PyInstaller invocation, multi-resolution Windows ICO generation (`Pillow`), and automated third-party license extraction (`pip-licenses`).
 - **File Management & Search (`src/modules/filemanager/`)**: Employs an embedded SQLite database with Full-Text Search (FTS5) and cryptographic file hashing for zero-latency project navigation and duplicate cleanup.
-- **Security & Secret Vault (`src/core/ai_service.py`)**: Interacts with the native operating system keyring via `keyring` and `pywin32-ctypes`, ensuring API keys are never written to disk.
+- **Security & Secret Vault (`src/core/settings_manager.py`)**: Interacts with the native operating system keyring via `keyring` and `pywin32-ctypes` and leaves API keys out of `settings.json` and exports. If a key stored there by an older version cannot be removed, the app prints a warning and the key stays in that file.
 
 ---
 

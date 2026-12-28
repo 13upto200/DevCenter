@@ -112,7 +112,7 @@ DevCenter basiert auf einer modularen, ereignisgesteuerten PySide6-Desktop-Archi
 - **Statische AST-Engine (`src/modules/analyzer/`)**: Analysiert abstrakte Syntaxbäume rein inert, ohne Zielcode auszuführen oder zu importieren. Ermittelt zyklomatische Komplexität, Klassen-/Methodenstrukturen und ungenutzte Imports.
 - **Build- & Packaging-Engine (`src/modules/builder/`)**: Automatisiert die PyInstaller-Kompilierung, hochqualitative Windows-ICO-Generierung (`Pillow`) und automatisierte Lizenzextraktion (`pip-licenses`).
 - **Dateimanagement & Suche (`src/modules/filemanager/`)**: Nutzt eine eingebettete SQLite-Datenbank mit FTS5-Volltextsuche und kryptographischem Datei-Hashing für latenzfreie Projektnavigation und Duplikatreinigung.
-- **Sicherheits- & Secret-Tresor (`src/core/ai_service.py`)**: Kommuniziert über `keyring` und `pywin32-ctypes` direkt mit der Windows-Anmeldeinformationsverwaltung; Schlüssel werden niemals im Klartext persistiert.
+- **Sicherheits- & Secret-Tresor (`src/core/settings_manager.py`)**: Kommuniziert über `keyring` und `pywin32-ctypes` direkt mit der Windows-Anmeldeinformationsverwaltung; API-Schlüssel werden nicht in `settings.json` oder Exporte geschrieben. Lässt sich ein dort von einer älteren Version gespeicherter Schlüssel nicht entfernen, gibt die App eine Warnung aus und der Schlüssel bleibt in der Datei.
 
 ---
 

@@ -115,7 +115,7 @@ DevCenter は、モジュール化されたイベント駆動の PySide6 デス�
 - **静的 AST エンジン（`src/modules/analyzer/`）**: ユーザーコードを実行することなく、Python の抽象構文木を不活性な状態で解析します。循環的複雑度を計算し、クラスとメソッドを検出し、未使用インポートをチェックします。
 - **ビルド・パッケージングエンジン（`src/modules/builder/`）**: PyInstaller の呼び出し、複数解像度の Windows ICO 生成（`Pillow`）、サードパーティライセンスの自動抽出（`pip-licenses`）を自動化します。
 - **ファイル管理と検索（`src/modules/filemanager/`）**: 全文検索（FTS5）を備えた組み込み SQLite データベースと暗号学的ファイルハッシュを採用し、遅延ゼロのプロジェクトナビゲーションと重複ファイルのクリーンアップを実現します。
-- **セキュリティとシークレットボールト（`src/core/ai_service.py`）**: `keyring` と `pywin32-ctypes` を介してネイティブ OS キーリングと連携し、API キーがディスクに書き込まれないことを保証します。
+- **セキュリティとシークレットボールト（`src/core/settings_manager.py`）**: `keyring` と `pywin32-ctypes` を介してネイティブ OS キーリングと連携し、API キーを `settings.json` やエクスポートに書き込みません。旧バージョンがそこに保存したキーを削除できない場合は警告を出力し、キーはそのファイルに残ります。
 
 ---
 
