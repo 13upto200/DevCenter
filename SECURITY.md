@@ -24,9 +24,10 @@ DevCenter is designed as a **local-first desktop development suite** for Windows
    - DevCenter contains no telemetry, analytics, background tracking, or automatic remote synchronization.
 
 2. **System Keyring & Secret Isolation:**
-   - If you opt into using the optional Claude/Anthropic AI Assistant, your API key is **never** written to unencrypted configuration files (`settings.json`), debug logs, or project files.
+   - If you opt into using the optional Claude/Anthropic AI Assistant, DevCenter does **not** write your API key to `settings.json`, debug logs, or project files.
+   - Exception for old installations: a key that an older version left in `settings.json` is removed from the file and moved to the credential store. If the file cannot be cleaned, the app prints a warning and the key stays in that file. If the credential store is unavailable during this move, the old key is kept in memory for this session only and you have to enter it again later.
    - API keys are stored exclusively in the native operating system credential store (Windows Credential Manager via Python `keyring`).
-   - If Keyring access fails or is unavailable, API keys are kept in volatile process memory only and are never flushed to disk in plaintext.
+   - A newly entered key is kept in process memory only if no keyring backend is installed, and rejected if an existing backend fails. Neither case writes it to disk.
 
 3. **Redacted Workspace Export Contract:**
    - Workspace exports (`devcenter-workspace-v1.json`) automatically redact sensitive credentials, API keys, and local absolute path projections to protect confidentiality during external reviews.
@@ -57,7 +58,9 @@ DevCenter wurde als **lokale Desktop-Entwicklungsumgebung** für Windows entwick
    - Es existieren keinerlei Telemetrie, Analyse-Tracker oder automatische Cloud-Uploads.
 
 2. **Sichere Schlüsselverwaltung via System-Keyring:**
-   - Bei optionaler Nutzung des Claude/Anthropic AI-Assistenten wird der API-Schlüssel niemals im Klartext in Konfigurationsdateien (`settings.json`) gespeichert.
+   - Bei optionaler Nutzung des Claude/Anthropic AI-Assistenten schreibt DevCenter den API-Schlüssel nicht in `settings.json`.
+   - Ausnahme bei alten Installationen: Ein Schlüssel, den eine ältere Version in `settings.json` hinterlassen hat, wird aus der Datei entfernt und in den Schlüsselspeicher verschoben. Lässt sich die Datei nicht bereinigen, gibt die App eine Warnung aus und der Schlüssel bleibt dort stehen. Ist der Schlüsselspeicher bei diesem Umzug nicht erreichbar, bleibt der alte Schlüssel nur für diese Sitzung im Arbeitsspeicher und muss später neu eingegeben werden.
+   - Ein neu eingegebener Schlüssel bleibt nur im Arbeitsspeicher, wenn kein Schlüsselspeicher installiert ist, und wird abgelehnt, wenn ein vorhandener Schlüsselspeicher einen Fehler meldet. In keinem der beiden Fälle wird er auf die Festplatte geschrieben.
    - Die Ablage erfolgt verschlüsselt im Windows Credential Manager (System-Keyring).
 
 3. **Redigierter Workspace-Export:**

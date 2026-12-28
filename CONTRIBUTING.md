@@ -43,7 +43,7 @@ Damit bestätigen Sie, dass Sie das Recht haben, den Code unter der Projektlizen
 |---|---|---|
 | `INV-LOCAL-01` | Zero-Egress Default | 100% Offline-Betrieb standardmäßig; keine Hintergrund-Telemetrie oder Pingbacks. |
 | `INV-OPTIN-02` | Opt-In AI Boundary | Anthropic/Claude-API-Anfragen werden ausschließlich auf explizite Nutzerinteraktion versendet. |
-| `INV-KEYRING-03` | Keyring Secret Vault | Optionale API-Schlüssel werden verschlüsselt im Betriebssystem-Schlüsselspeicher (Keyring) gehalten; kein Klartext auf Datenträgern. |
+| `INV-KEYRING-03` | Keyring Secret Vault | Optionale API-Schlüssel werden verschlüsselt im Betriebssystem-Schlüsselspeicher (Keyring) gehalten; die App schreibt keinen Klartext (Ausnahme für alte Installationen: `SECURITY.md`). |
 | `INV-EXPORT-04` | Redacted Workspace Export | Bereinigter Workspace-Export (`devcenter-workspace-v1.json`) entfernt Passwörter, Secrets und private Pfade. |
 | `INV-STATIC-05` | Inert AST Inspection | Statische Codeanalyse parst AST-Knoten ohne Ausführung des analysierten Nutzer-Codes. |
 | `INV-SECURITY-06` | Vulnerability Floors | Durchsetzung geprüfter Sicherheitsmindestversionen (`Pillow>=12.3.0`, `keyring>=25.0.0`, `pytest>=9.1.1`). |
@@ -127,7 +127,7 @@ This certifies that you have the right to submit the code under the project lice
 |---|---|---|
 | `INV-LOCAL-01` | Zero-Egress Default | 100% offline operation by default; zero telemetry or pingbacks. |
 | `INV-OPTIN-02` | Opt-In AI Boundary | Anthropic/Claude API requests dispatched strictly upon explicit user interaction. |
-| `INV-KEYRING-03` | Keyring Secret Vault | Optional API keys encrypted in native OS credential manager; zero plaintext on disk. |
+| `INV-KEYRING-03` | Keyring Secret Vault | Optional API keys encrypted in native OS credential manager; the app writes no plain text (exception for old installations: `SECURITY.md`). |
 | `INV-EXPORT-04` | Redacted Workspace Export | Sanitized workspace export (`devcenter-workspace-v1.json`) strips secrets and private paths. |
 | `INV-STATIC-05` | Inert AST Inspection | Static analysis parses AST tokens inertly without executing target user code. |
 | `INV-SECURITY-06` | Vulnerability Floors | Enforced security floors (`Pillow>=12.3.0`, `keyring>=25.0.0`, `pytest>=9.1.1`). |

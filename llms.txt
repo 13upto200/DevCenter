@@ -23,7 +23,7 @@ Positioning:
 Privacy and Safety:
 - Operates 100% offline by default; zero telemetry, zero analytics, zero background pingbacks.
 - External AI assistance (Claude) is strictly opt-in; prompt text is dispatched only on explicit user action.
-- API keys are encrypted via the native system keyring (Windows Credential Manager); never stored in plain text.
+- API keys are encrypted via the native system keyring (Windows Credential Manager); the app writes no plain text (exception for old installations: `SECURITY.md`).
 - Redacted workspace export (`devcenter-workspace-v1.json`) strips secrets, API keys, and private file paths.
 - Unprivileged user-space execution (`RunAsInvoker`); no administrator elevation or drivers required.
 - Statutory liability disclaimer: Open-source community project; liability is limited to intent and gross negligence (§ 521 BGB).
@@ -32,7 +32,7 @@ Privacy and Safety:
 
 1. `INV-LOCAL-01` (Zero-Egress Default): 100% offline operation by default; zero background telemetry.
 2. `INV-OPTIN-02` (Opt-In AI Boundary): Claude/Anthropic API calls execute only upon explicit user prompt dispatch.
-3. `INV-KEYRING-03` (Keyring Secret Vault): API credentials stored in native OS credential stores; zero plaintext on disk.
+3. `INV-KEYRING-03` (Keyring Secret Vault): API credentials stored in native OS credential stores; the app writes no plain text (exception: `SECURITY.md`).
 4. `INV-EXPORT-04` (Redacted Workspace Export): Sanitized metadata export contract strips secrets and personal paths.
 5. `INV-STATIC-05` (Inert AST Inspection): Static code analysis parses AST tokens inertly without executing user code.
 6. `INV-SECURITY-06` (Vulnerability Floors): Enforces patched runtime dependency floors (Pillow >=12.3.0, keyring >=25.0.0, pytest >=9.1.1).
