@@ -115,7 +115,7 @@ DevCenter 围绕模块化、事件驱动的 PySide6 桌面引擎构建。核心�
 - **静态 AST 引擎（`src/modules/analyzer/`）**：以惰性方式解析 Python 抽象语法树，不执行用户代码。计算圈复杂度，发现类和方法，并检查未使用的导入。
 - **构建与打包引擎（`src/modules/builder/`）**：自动调用 PyInstaller，生成多分辨率 Windows ICO（`Pillow`），并自动提取第三方许可证（`pip-licenses`）。
 - **文件管理与搜索（`src/modules/filemanager/`）**：采用内嵌的 SQLite 数据库，支持全文搜索（FTS5）和加密文件哈希，实现零延迟的项目导航和重复文件清理。
-- **安全与密钥保险库（`src/core/settings_manager.py`）**：通过 `keyring` 和 `pywin32-ctypes` 与操作系统原生密钥环交互，确保 API 密钥绝不会写入磁盘。
+- **安全与密钥保险库（`src/core/settings_manager.py`）**：通过 `keyring` 和 `pywin32-ctypes` 与操作系统原生密钥环交互，不会将 API 密钥写入 `settings.json` 或导出文件。如果无法删除旧版本保存在其中的密钥，应用会输出警告，密钥仍保留在该文件中。
 
 ---
 

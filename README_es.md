@@ -115,7 +115,7 @@ DevCenter está diseñado en torno a un motor de escritorio PySide6 modular y or
 - **Motor AST estático (`src/modules/analyzer/`)**: Analiza los árboles de sintaxis abstracta de Python de forma inerte, sin ejecutar el código del usuario. Calcula la complejidad ciclomática, descubre clases y métodos y comprueba los imports sin usar.
 - **Motor de compilación y empaquetado (`src/modules/builder/`)**: Automatiza la invocación de PyInstaller, la generación de ICO de Windows en múltiples resoluciones (`Pillow`) y la extracción automatizada de licencias de terceros (`pip-licenses`).
 - **Gestión y búsqueda de archivos (`src/modules/filemanager/`)**: Emplea una base de datos SQLite embebida con búsqueda de texto completo (FTS5) y hash criptográfico de archivos para una navegación de proyectos sin latencia y la limpieza de duplicados.
-- **Seguridad y almacén de secretos (`src/core/settings_manager.py`)**: Interactúa con el llavero nativo del sistema operativo mediante `keyring` y `pywin32-ctypes`, garantizando que las claves de API nunca se escriban en disco.
+- **Seguridad y almacén de secretos (`src/core/settings_manager.py`)**: Interactúa con el llavero nativo del sistema operativo mediante `keyring` y `pywin32-ctypes` y no escribe claves de API en `settings.json` ni en las exportaciones. Si no se puede eliminar una clave guardada allí por una versión anterior, la aplicación muestra una advertencia y la clave permanece en ese archivo.
 
 ---
 
