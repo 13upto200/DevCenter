@@ -478,7 +478,10 @@ class MethodAnalyzer:
 
     @staticmethod
     def _lone_yields(tree: ast.AST) -> set:
-        """Yields, die das einzige ihrer Funktion sind (nur sie machen sie zum Generator)."""
+        """Wertlose Yields, die das einzige ihrer Funktion sind (nur sie machen sie zum Generator).
+
+        Ein totes 'yield x' ist dagegen ein echter Fund und zählt nicht dazu.
+        """
         lone = set()
         for func in ast.walk(tree):
             if not isinstance(func, (ast.FunctionDef, ast.AsyncFunctionDef)):
@@ -493,7 +496,10 @@ class MethodAnalyzer:
                     yields.append(node)
                 todo.extend(ast.iter_child_nodes(node))
             if len(yields) == 1:
-                lone.add(yields[0])
+                value = yields[0].value
+                if (value is None or (isinstance(value, ast.Constant) and value.value is None)
+                        or (isinstance(value, ast.Tuple) and not value.elts)):
+                    lone.add(yields[0])
         return lone
 
     def _check_common_issues(self, tree: ast.AST, result: AnalysisResult, source: str):

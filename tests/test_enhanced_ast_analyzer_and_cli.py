@@ -248,6 +248,8 @@ def test_duplicate_accessors_are_reported(analyzer, code):
 @pytest.mark.parametrize("code", [
     "def f():\n    yield 1\n    return\n    yield 2\n",
     "def f(items):\n    for i in items:\n        yield i\n        continue\n        yield\n",
+    "def f(x):\n    return x\n    yield x\n",
+    "def f(items):\n    for i in items:\n        return\n        yield i\n",
 ])
 def test_dead_yield_in_real_generator_is_reported(analyzer, code):
     assert _types(analyzer, code) == ["UnreachableCode"]
