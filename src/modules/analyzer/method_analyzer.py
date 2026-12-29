@@ -454,22 +454,72 @@ class MethodAnalyzer:
             if name not in all_defined:
                 result.undefined_names.add(name)
 
+    @staticmethod
+    def _definition_key(node) -> Optional[str]:
+        """Schlüssel für die Duplikat-Prüfung; None, wenn Gleichnamigkeit Absicht ist.
+
+        overload, register und '_' zählen nicht. Property-Accessoren zum eigenen
+        Namen (@x.setter def x) bekommen einen eigenen Schlüssel je Art.
+        """
+        if node.name == '_':
+            return None
+        for dec in node.decorator_list:
+            dec = dec.func if isinstance(dec, ast.Call) else dec
+            if isinstance(dec, ast.Name) and dec.id == 'overload':
+                return None
+            if isinstance(dec, ast.Attribute):
+                if dec.attr in ('overload', 'register'):
+                    return None
+                owner = dec.value
+                owner_name = owner.id if isinstance(owner, ast.Name) else getattr(owner, 'attr', None)
+                if dec.attr in ('getter', 'setter', 'deleter') and owner_name == node.name:
+                    return f"{node.name}.{dec.attr}"
+        return node.name
+
+    @staticmethod
+    def _lone_yields(tree: ast.AST) -> set:
+        """Wertlose Yields, die das einzige ihrer Funktion sind (nur sie machen sie zum Generator).
+
+        Ein totes 'yield x' ist dagegen ein echter Fund und zählt nicht dazu.
+        """
+        lone = set()
+        for func in ast.walk(tree):
+            if not isinstance(func, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                continue
+            yields = []
+            todo = list(func.body)
+            while todo:
+                node = todo.pop()
+                if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.Lambda)):
+                    continue
+                if isinstance(node, (ast.Yield, ast.YieldFrom)):
+                    yields.append(node)
+                todo.extend(ast.iter_child_nodes(node))
+            if len(yields) == 1:
+                value = yields[0].value
+                if (value is None or (isinstance(value, ast.Constant) and value.value is None)
+                        or (isinstance(value, ast.Tuple) and not value.elts)):
+                    lone.add(yields[0])
+        return lone
+
     def _check_common_issues(self, tree: ast.AST, result: AnalysisResult, source: str):
         """Prüft auf häufige Code-Probleme"""
 
         # 1. Doppelte Funktionsdefinitionen auf Modul-Ebene
         seen_top_functions: Dict[str, int] = {}
         for item in getattr(tree, 'body', []):
-            if isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef)):
-                if item.name in seen_top_functions:
-                    first_line = seen_top_functions[item.name]
+            if isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef)) and (key := self._definition_key(item)):
+                if key in seen_top_functions:
+                    first_line = seen_top_functions[key]
                     result.warnings.append({
                         'type': 'DuplicateFunction',
                         'message': f"Doppelte Funktion '{item.name}' im Modul-Scope (überschreibt Definition in Zeile {first_line})",
                         'line': item.lineno
                     })
                 else:
-                    seen_top_functions[item.name] = item.lineno
+                    seen_top_functions[key] = item.lineno
+
+        lone_yields = self._lone_yields(tree)
 
         for node in ast.walk(tree):
             # Bare except
@@ -506,16 +556,16 @@ class MethodAnalyzer:
             if isinstance(node, ast.ClassDef):
                 seen_methods: Dict[str, int] = {}
                 for item in node.body:
-                    if isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef)):
-                        if item.name in seen_methods:
-                            first_line = seen_methods[item.name]
+                    if isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef)) and (key := self._definition_key(item)):
+                        if key in seen_methods:
+                            first_line = seen_methods[key]
                             result.warnings.append({
                                 'type': 'DuplicateMethod',
                                 'message': f"Doppelte Methode '{item.name}' in Klasse '{node.name}' (überschreibt Definition in Zeile {first_line})",
                                 'line': item.lineno
                             })
                         else:
-                            seen_methods[item.name] = item.lineno
+                            seen_methods[key] = item.lineno
 
             # Assert mit Tupel-Literal (immer wahr)
             if isinstance(node, ast.Assert):
@@ -528,9 +578,11 @@ class MethodAnalyzer:
 
             # Vergleiche: None, boolesche Literale und Identitätsvergleiche
             if isinstance(node, ast.Compare):
-                for op, comparator in zip(node.ops, node.comparators):
+                # Bei Vergleichsketten ist der linke Operand der jeweils vorige Vergleichswert
+                operands = [node.left, *node.comparators]
+                for op, left, comparator in zip(node.ops, operands, operands[1:]):
                     if isinstance(op, (ast.Eq, ast.NotEq)):
-                        left_none = isinstance(node.left, ast.Constant) and node.left.value is None
+                        left_none = isinstance(left, ast.Constant) and left.value is None
                         right_none = isinstance(comparator, ast.Constant) and comparator.value is None
                         if left_none or right_none:
                             result.warnings.append({
@@ -538,7 +590,7 @@ class MethodAnalyzer:
                                 'message': "Vergleich mit None sollte 'is None' bzw. 'is not None' verwenden (PEP 8)",
                                 'line': node.lineno
                             })
-                        left_bool = isinstance(node.left, ast.Constant) and isinstance(node.left.value, bool)
+                        left_bool = isinstance(left, ast.Constant) and isinstance(left.value, bool)
                         right_bool = isinstance(comparator, ast.Constant) and isinstance(comparator.value, bool)
                         if left_bool or right_bool:
                             result.warnings.append({
@@ -547,7 +599,7 @@ class MethodAnalyzer:
                                 'line': node.lineno
                             })
                     elif isinstance(op, (ast.Is, ast.IsNot)):
-                        left_lit = isinstance(node.left, ast.Constant) and isinstance(node.left.value, (int, float, str, bytes)) and not isinstance(node.left.value, bool)
+                        left_lit = isinstance(left, ast.Constant) and isinstance(left.value, (int, float, str, bytes)) and not isinstance(left.value, bool)
                         right_lit = isinstance(comparator, ast.Constant) and isinstance(comparator.value, (int, float, str, bytes)) and not isinstance(comparator.value, bool)
                         if left_lit or right_lit:
                             result.warnings.append({
@@ -574,6 +626,10 @@ class MethodAnalyzer:
                     terminal_line = 0
                     for s in stmts:
                         if terminal_found:
+                            # 'return; yield' am Blockende macht eine leere Generator-Funktion
+                            if (terminal_name == 'return' and s is stmts[-1]
+                                    and isinstance(s, ast.Expr) and s.value in lone_yields):
+                                break
                             result.warnings.append({
                                 'type': 'UnreachableCode',
                                 'message': f"Nicht erreichbarer Code nach '{terminal_name}' (Zeile {terminal_line})",
